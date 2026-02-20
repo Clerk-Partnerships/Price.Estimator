@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Pricing Estimator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF9F7;
+    --surface: #FFFFFF;
+    --surface-alt: #F3F1ED;
+    --border: #E5E1DA;
+    --text: #1A1A18;
+    --text-secondary: #6B6860;
+    --accent: #2D5A3D;
+    --accent-light: #E8F0EB;
+    --accent-hover: #3A7350;
+    --warning: #C4883A;
+    --warning-bg: #FFF8EF;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+    --shadow-lg: 0 4px 6px rgba(0,0,0,0.04), 0 12px 28px rgba(0,0,0,0.06);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  .estimate-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--warning-bg);
+    color: var(--warning);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .estimate-badge svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Currency selector */
+  .currency-bar {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 32px;
+    background: var(--surface-alt);
+    padding: 4px;
+    border-radius: 10px;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .currency-btn {
+    padding: 7px 20px;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .currency-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .currency-btn:hover:not(.active) {
+    color: var(--text);
+  }
+
+  /* Input section */
+  .input-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .input-section h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .input-section .subtitle {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    line-height: 1.45;
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .input-grid { grid-template-columns: 1fr; }
+    body { padding: 20px 16px; }
+    .header h1 { font-size: 1.6rem; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .field label .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .field .hint {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: -2px;
+  }
+
+  .field input {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+
+  .field input::placeholder {
+    color: #B5B1A9;
+  }
+
+  /* Products selector */
+  .products-section {
+    margin-top: 20px;
+  }
+
+  .products-section h3 {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .product-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .product-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    user-select: none;
+    background: var(--surface);
+  }
+
+  .product-toggle:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .product-toggle.active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .product-toggle .check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .product-toggle.active .check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .product-toggle .check svg {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .product-toggle.active .check svg {
+    opacity: 1;
+  }
+
+  /* Results */
+  .results {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-top: 16px;
+    transition: opacity 0.3s;
+  }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .results-header h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+  }
+
+  .total-badge {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.6rem;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .total-badge .per-month {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-left: 2px;
+  }
+
+  .product-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .product-row:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .product-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .product-name .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .product-detail {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    padding-left: 16px;
+  }
+
+  .product-price {
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .product-inactive {
+    color: var(--text-secondary);
+    font-style: italic;
+    font-size: 0.82rem;
+  }
+
+  .disclaimer {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: var(--warning-bg);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: var(--warning);
+    line-height: 1.5;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .empty-state svg {
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  /* Colors per product */
+  .color-search { background: #3B82F6; }
+  .color-reco { background: #8B5CF6; }
+  .color-chat { background: #F59E0B; }
+  .color-email { background: #EC4899; }
+  .color-audience { background: #10B981; }
+
+  /* Smooth animations */
+  .results, .product-row {
+    animation: fadeUp 0.3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="estimate-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Estimate only
+    </div>
+    <h1>Partner Pricing Estimator</h1>
+    <p>Get an early indication of monthly costs based on prospect usage data</p>
+  </div>
+
+  <!-- Currency -->
+  <div class="currency-bar">
+    <button class="currency-btn" data-currency="DKK" onclick="setCurrency('DKK')">DKK</button>
+    <button class="currency-btn" data-currency="GBP" onclick="setCurrency('GBP')">GBP</button>
+    <button class="currency-btn active" data-currency="EUR" onclick="setCurrency('EUR')">EUR</button>
+    <button class="currency-btn" data-currency="USD" onclick="setCurrency('USD')">USD</button>
+  </div>
+
+  <!-- Inputs -->
+  <div class="input-section">
+    <h2>Prospect Usage Data</h2>
+    <p class="subtitle">Enter the prospect's metrics below. The calculator will derive the required usage for each product automatically.</p>
+
+    <div class="input-grid">
+      <div class="field">
+        <label><span class="dot color-search"></span> Avg. Monthly Pageviews</label>
+        <p class="hint">Used for Search (10%) &amp; Recommendations (1:1)</p>
+        <input type="text" id="pageviews" placeholder="e.g. 500,000" oninput="calculate()">
+      </div>
+      <div class="field">
+        <label><span class="dot color-chat"></span> Monthly Conversations / Support Requests</label>
+        <p class="hint">For Chat — leave blank to auto-estimate at 1% of Search usage</p>
+        <input type="text" id="conversations" placeholder="e.g. 1,200 (optional)" oninput="calculate()">
+      </div>
+      <div class="field">
+        <label><span class="dot color-email"></span> Avg. Monthly Opened Emails</label>
+        <p class="hint">1:1 with Email product usage</p>
+        <input type="text" id="emails" placeholder="e.g. 150,000" oninput="calculate()">
+      </div>
+      <div class="field">
+        <label><span class="dot color-audience"></span> Customers in Platform Back-end</label>
+        <p class="hint">Or active subscribers — 1:1 with Audience usage</p>
+        <input type="text" id="audience" placeholder="e.g. 75,000" oninput="calculate()">
+      </div>
+    </div>
+
+    <div class="products-section">
+      <h3>Products to include</h3>
+      <div class="product-toggles">
+        <div class="product-toggle active" data-product="search" onclick="toggleProduct(this)">
+          <span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.5L3.5 7.5L8.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Search
+        </div>
+        <div class="product-toggle active" data-product="recommendations" onclick="toggleProduct(this)">
+          <span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.5L3.5 7.5L8.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Recommendations
+        </div>
+        <div class="product-toggle active" data-product="chat" onclick="toggleProduct(this)">
+          <span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.5L3.5 7.5L8.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Chat
+        </div>
+        <div class="product-toggle active" data-product="email" onclick="toggleProduct(this)">
+          <span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.5L3.5 7.5L8.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Email
+        </div>
+        <div class="product-toggle active" data-product="audience" onclick="toggleProduct(this)">
+          <span class="check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.5L3.5 7.5L8.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Audience
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="empty-state" id="emptyState">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20"/><path d="M9 21V9"/></svg>
+      <p>Enter usage data above to see estimated pricing</p>
+    </div>
+    <div id="resultsContent" style="display:none;">
+      <div class="results-header">
+        <h2>Monthly Estimate</h2>
+        <div class="total-badge"><span id="totalPrice">—</span><span class="per-month">/ month</span></div>
+      </div>
+      <div id="productRows"></div>
+      <div class="disclaimer">
+        ⚠️ This is an early estimate for planning purposes only. Final pricing depends on contract terms, negotiated discounts, and exact usage patterns. Actual costs may differ. Contact your account team for a formal quote.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Pricing tiers for each product: [maxUsage, DKK, GBP, EUR, USD]
+const TIERS = {
+  search: [
+    [10000,749,85,99,119],[25000,1499,169,199,239],[50000,2249,254,299,349],
+    [75000,2999,339,399,100],[100000,3749,424,499,100],[150000,4449,509,599,100],
+    [200000,5199,594,699,100],[250000,5949,679,799,100],[500000,6699,764,899,100],
+    [750000,7449,849,999,100],[1000000,8199,934,1099,100],[1500000,10739,1223,1439,100],
+    [2000000,12932,1487,1749,100],[2500000,14927,1699,1199,100]
+  ],
+  recommendations: [
+    [100000,749,85,99,119],[250000,1499,169,199,239],[500000,2599,297,349,469],
+    [750000,3749,424,499,579],[1000000,4449,509,599,689],[1500000,5949,679,799,919],
+    [2000000,7449,849,999,1149],[2500000,8949,1019,1199,1379],[5000000,10449,1190,1399,1609],
+    [7500000,11949,1359,1599,1839],[10000000,13499,1529,1799,2069]
+  ],
+  chat: [
+    [100,749,85,99,119],[250,1499,169,199,239],[500,2249,254,299,349],
+    [750,2999,339,399,469],[1000,3749,424,499,579],[1500,4449,509,599,689],
+    [2000,5199,594,699,799],[2500,5949,679,799,919],[5000,6699,764,899,1029],
+    [7500,7449,849,999,1159],[10000,8199,934,1099,1269],[15000,10739,1223,1439,1779],
+    [20000,12932,1487,1749,1989],[25000,14927,1699,1999,2299]
+  ],
+  email: [
+    [10000,749,85,99,119],[25000,1499,169,199,239],[50000,2249,254,299,349],
+    [75000,2999,339,399,469],[100000,3749,424,499,579],[150000,4449,509,599,689],
+    [200000,5199,594,699,799],[250000,5949,679,799,919],[500000,6699,764,899,1029],
+    [750000,7449,849,999,1159],[1000000,8199,934,1099,1269],[1500000,10739,1223,1439,1779],
+    [2000000,12932,1487,1749,1989],[2500000,14927,1699,1999,2299]
+  ],
+  audience: [
+    [10000,749,85,99,119],[25000,1499,169,199,239],[50000,2249,254,299,349],
+    [75000,2999,339,399,469],[100000,3749,424,499,579],[150000,4449,509,599,689],
+    [200000,5199,594,699,799],[250000,5949,679,799,919],[500000,6699,764,899,1029],
+    [750000,7449,849,999,1159],[1000000,8199,934,1099,1269],[1500000,10739,1223,1439,1779],
+    [2000000,12932,1487,1749,1989],[2500000,14927,1699,1999,2299]
+  ]
+};
+
+const CURRENCY_INDEX = { DKK: 1, GBP: 2, EUR: 3, USD: 4 };
+const CURRENCY_SYMBOL = { DKK: 'kr ', GBP: '£', EUR: '€', USD: '$' };
+const PRODUCT_COLORS = { search: 'color-search', recommendations: 'color-reco', chat: 'color-chat', email: 'color-email', audience: 'color-audience' };
+const PRODUCT_LABELS = { search: 'Search', recommendations: 'Recommendations', chat: 'Chat', email: 'Email', audience: 'Audience' };
+
+let activeCurrency = 'EUR';
+let activeProducts = new Set(['search', 'recommendations', 'chat', 'email', 'audience']);
+
+function parseNum(str) {
+  if (!str) return null;
+  const n = parseInt(str.replace(/[^0-9]/g, ''), 10);
+  return isNaN(n) ? null : n;
+}
+
+function formatNum(n) {
+  return n.toLocaleString('en-US');
+}
+
+function findTierPrice(product, usage, currency) {
+  const tiers = TIERS[product];
+  const ci = CURRENCY_INDEX[currency];
+  if (usage <= 0) return { price: 0, tier: 0, maxUsage: 0 };
+
+  for (let i = 0; i < tiers.length; i++) {
+    if (usage <= tiers[i][0]) {
+      return { price: tiers[i][ci], tier: i + 1, maxUsage: tiers[i][0] };
+    }
+  }
+  // Exceeds max tier
+  const last = tiers[tiers.length - 1];
+  return { price: last[ci], tier: tiers.length, maxUsage: last[0], exceeded: true };
+}
+
+function setCurrency(c) {
+  activeCurrency = c;
+  document.querySelectorAll('.currency-btn').forEach(b => b.classList.toggle('active', b.dataset.currency === c));
+  calculate();
+}
+
+function toggleProduct(el) {
+  const p = el.dataset.product;
+  el.classList.toggle('active');
+  if (activeProducts.has(p)) activeProducts.delete(p);
+  else activeProducts.add(p);
+  calculate();
+}
+
+function calculate() {
+  const pageviews = parseNum(document.getElementById('pageviews').value);
+  const conversations = parseNum(document.getElementById('conversations').value);
+  const emails = parseNum(document.getElementById('emails').value);
+  const audienceCount = parseNum(document.getElementById('audience').value);
+
+  const hasAnyInput = pageviews !== null || conversations !== null || emails !== null || audienceCount !== null;
+
+  if (!hasAnyInput) {
+    document.getElementById('emptyState').style.display = '';
+    document.getElementById('resultsContent').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('resultsContent').style.display = '';
+
+  const sym = CURRENCY_SYMBOL[activeCurrency];
+  let total = 0;
+  let rowsHTML = '';
+
+  const products = [
+    {
+      key: 'search',
+      usage: pageviews !== null ? Math.round(pageviews * 0.1) : null,
+      detail: pageviews !== null ? `10% of ${formatNum(pageviews)} pageviews = ${formatNum(Math.round(pageviews * 0.1))} usage` : null
+    },
+    {
+      key: 'recommendations',
+      usage: pageviews,
+      detail: pageviews !== null ? `1:1 with ${formatNum(pageviews)} pageviews` : null
+    },
+    {
+      key: 'chat',
+      usage: conversations !== null ? conversations : (pageviews !== null ? Math.round(pageviews * 0.1 * 0.01) : null),
+      detail: conversations !== null
+        ? `${formatNum(conversations)} conversations`
+        : (pageviews !== null ? `Auto: 1% of Search usage (${formatNum(Math.round(pageviews * 0.1))}) = ${formatNum(Math.round(pageviews * 0.1 * 0.01))}` : null)
+    },
+    {
+      key: 'email',
+      usage: emails,
+      detail: emails !== null ? `1:1 with ${formatNum(emails)} opened emails` : null
+    },
+    {
+      key: 'audience',
+      usage: audienceCount,
+      detail: audienceCount !== null ? `1:1 with ${formatNum(audienceCount)} customers` : null
+    }
+  ];
+
+  for (const prod of products) {
+    if (!activeProducts.has(prod.key)) continue;
+
+    if (prod.usage === null) {
+      rowsHTML += `
+        <div class="product-row">
+          <div class="product-info">
+            <div class="product-name"><span class="dot ${PRODUCT_COLORS[prod.key]}"></span>${PRODUCT_LABELS[prod.key]}</div>
+            <div class="product-detail">No input data provided</div>
+          </div>
+          <div class="product-inactive">—</div>
+        </div>`;
+      continue;
+    }
+
+    const result = findTierPrice(prod.key, prod.usage, activeCurrency);
+    total += result.price;
+
+    const priceStr = activeCurrency === 'DKK'
+      ? `${formatNum(result.price)} kr`
+      : `${sym}${formatNum(result.price)}`;
+
+    const exceedNote = result.exceeded ? ' <span style="color:var(--warning);font-weight:500;">(exceeds max tier)</span>' : '';
+    const tierLabel = `Tier ${result.tier} · up to ${formatNum(result.maxUsage)}`;
+
+    rowsHTML += `
+      <div class="product-row">
+        <div class="product-info">
+          <div class="product-name"><span class="dot ${PRODUCT_COLORS[prod.key]}"></span>${PRODUCT_LABELS[prod.key]}</div>
+          <div class="product-detail">${prod.detail} → ${tierLabel}${exceedNote}</div>
+        </div>
+        <div class="product-price">${priceStr}</div>
+      </div>`;
+  }
+
+  document.getElementById('productRows').innerHTML = rowsHTML;
+
+  const totalStr = activeCurrency === 'DKK'
+    ? `${formatNum(total)} kr`
+    : `${sym}${formatNum(total)}`;
+  document.getElementById('totalPrice').textContent = totalStr;
+}
+
+// Initialize
+calculate();
+</script>
+</body>
+</html>
